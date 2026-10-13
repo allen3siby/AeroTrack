@@ -124,8 +124,12 @@ def main() -> None:
         print(format_table_row("CUDA Version", str(acc.get("cuda_version")), w1, w2))
         print(format_table_row("GPU Device Count", str(acc.get("device_count")), w1, w2))
         for dev in acc.get("devices", []):
-            dev_desc = f"{dev['name']} ({dev['total_memory_gb']} GB VRAM, Compute {dev['major']}.{dev['minor']})"
+            dev_desc = f"{dev['name']} ({dev['total_memory_gb']} GB VRAM, CC {dev['major']}.{dev['minor']})"
             print(format_table_row(f"GPU {dev['index']}", dev_desc, w1, w2))
+        
+        cuda_func = acc.get("cuda_functional", False)
+        func_str = "Operational" if cuda_func else "Kernel mismatch (CC 12.0; CPU fallback active)"
+        print(format_table_row("CUDA Kernel Execution", func_str, w1, w2))
     elif acc.get("mps_available"):
         print(format_table_row("Apple Metal (MPS)", "Available", w1, w2))
     else:

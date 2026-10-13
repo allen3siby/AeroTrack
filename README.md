@@ -47,16 +47,23 @@ AeroTrack/
 │       └── reporting/        # [Milestone 10] Chart generation & report export
 ├── scripts/                  # Standalone CLI entry points
 │   ├── inspect_environment.py # System, GPU & dependency diagnostic tool
+│   ├── run_image_detection.py # Single image YOLO perception & structured export
 │   └── ...                   # [Subsequent milestone scripts]
 ├── tests/                    # Automated pytest test suite
+│   ├── test_class_mapping.py # VisDrone vs COCO vocabulary and indexing tests
 │   ├── test_config.py        # Configuration loading and schema validation
+│   ├── test_detection_output.py # Coordinate validation, JSON/CSV exports, mocked inference
 │   ├── test_device.py        # Hardware detection & fallback tests
 │   └── test_reproducibility.py # Seed consistency and determinism tests
 ├── data/                     # VisDrone datasets and samples (see data/README.md)
+│   └── samples/              # Test fixtures (sample_aerial.jpg, test_vehicles.jpg)
 ├── weights/                  # Model weights storage (see weights/README.md)
+│   └── yolov8n.pt            # Pretrained genuine weights (gitignored)
 ├── outputs/                  # Annotated media, benchmark CSVs, logs
+│   └── detections/           # Output annotated images, JSON records, CSV tables
 └── docs/                     # Engineering design and interview defense guides
     ├── architecture.md       # Pipeline architecture & dataflow diagrams
+    ├── methodology.md        # Detection heads, COCO vs VisDrone differences, coordinate math
     └── internship_learning_notes.md # Theoretical defense notes for interviews
 ```
 
@@ -69,24 +76,15 @@ AeroTrack/
 # Using uv (fastest):
 uv venv --python 3.11 .venv
 .\.venv\Scripts\activate
-
-# Or using standard Python:
-python -m venv .venv
-.\.venv\Scripts\activate
 ```
 
 ### Step 2: Install Dependencies
 ```powershell
-# For CPU-only development:
-pip install -r requirements.txt
-
-# For CUDA GPU acceleration (e.g., NVIDIA RTX series):
-pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+# Install pinned dependencies:
 pip install -r requirements.txt
 ```
 
 ### Step 3: Inspect Environment & Hardware
-Run the diagnostic script to inspect CPU, RAM, disk space, and GPU acceleration status:
 ```powershell
 python scripts/inspect_environment.py
 ```
@@ -96,12 +94,17 @@ python scripts/inspect_environment.py
 pytest -v
 ```
 
+### Step 5: Run Image Detection
+```powershell
+python scripts/run_image_detection.py --image data/samples/sample_aerial.jpg --save-csv
+```
+
 ---
 
 ## 4. Development Roadmap
 
 - [x] **Milestone 1**: Inspect environment, establish modular skeleton, configs, device profiler, and test foundation.
-- [ ] **Milestone 2**: Pretrained YOLO image inference with VisDrone class mapping and export records.
+- [x] **Milestone 2**: Pretrained YOLO image inference with VisDrone class mapping and export records.
 - [ ] **Milestone 3**: Video stream ingestion, frame processing, and annotated video writer.
 - [ ] **Milestone 4**: VisDrone sample validation, annotation converter, and aerial dataset statistics.
 - [ ] **Milestone 5**: Model accuracy evaluation (mAP) and rigorous latency benchmarking.

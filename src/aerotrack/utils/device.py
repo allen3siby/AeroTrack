@@ -104,12 +104,34 @@ def get_device_info() -> dict[str, Any]:
                     "minor": props.minor,
                     "multi_processor_count": props.multi_processor_count,
                 })
+            
+            functional, err = is_cuda_functional()
+            info["accelerator"]["cuda_functional"] = functional
+            info["accelerator"]["cuda_error"] = err
+        else:
+            info["accelerator"]["cuda_functional"] = False
+            info["accelerator"]["cuda_error"] = None
 
         # Apple Silicon MPS check
         if hasattr(torch.backends, "mps") and torch.backends.mps.is_available():
             info["accelerator"]["mps_available"] = True
 
     return info
+
+
+def is_cuda_functional() -> tuple[bool, str | None]:
+    """Test whether CUDA is available and can execute operations without kernel incompatibility errors."""
+    if not is_torch_available():
+        return False, "PyTorch is not installed."
+    import torch
+    if not torch.cuda.is_available():
+        return False, "CUDA is not available."
+    try:
+        x = torch.zeros(1, device="cuda:0")
+        _ = x + 1.0
+        return True, None
+    except Exception as e:
+        return False, str(e)
 
 
 def select_optimal_device(preference: str = "auto") -> str:
@@ -128,20 +150,25 @@ def select_optimal_device(preference: str = "auto") -> str:
 
     import torch
 
-    cuda_available = torch.cuda.is_available()
+    cuda_ok, cuda_err = is_cuda_functional()
     mps_available = hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
 
     if pref in ["auto", "default"]:
-        if cuda_available:
+        if cuda_ok:
             return "cuda:0"
         elif mps_available:
             return "mps"
         return "cpu"
 
     if pref.startswith("cuda"):
-        if cuda_available:
+        if cuda_ok:
             return pref
-        # Graceful fallback with warning
+        # Log graceful fallback
+        import logging
+        logging.getLogger("aerotrack.device").warning(
+            f"Requested device '{pref}', but CUDA is not functional ({cuda_err}). "
+            "Falling back to CPU."
+        )
         return "cpu"
 
     if pref == "mps":
@@ -160,10 +187,10 @@ def recommend_execution_settings(info: dict[str, Any] | None = None) -> dict[str
     if info is None:
         info = get_device_info()
 
-    cuda_avail = info.get("accelerator", {}).get("cuda_available", False)
+    cuda_ok = info.get("accelerator", {}).get("cuda_functional", False)
     total_ram = info.get("memory", {}).get("total_ram_gb", 8.0)
 
-    if cuda_avail and len(info["accelerator"]["devices"]) > 0:
+    if cuda_ok and len(info["accelerator"]["devices"]) > 0:
         gpu_vram = info["accelerator"]["devices"][0].get("total_memory_gb", 4.0)
         if gpu_vram >= 8.0:
             return {
