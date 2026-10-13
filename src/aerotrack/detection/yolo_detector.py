@@ -174,17 +174,19 @@ class YOLODetector(BaseDetector):
             raise ValueError(f"Unsupported image input type: {type(image)}")
 
         # Run genuine Ultralytics inference
-        use_half = half and self.device.startswith("cuda")
-        results = self.model.predict(
-            source=predict_input,
-            conf=conf_threshold,
-            iou=iou_threshold,
-            imgsz=imgsz,
-            device=self.device,
-            half=use_half,
-            classes=classes,
-            verbose=False,
-        )
+        predict_kwargs: dict[str, Any] = {
+            "source": predict_input,
+            "conf": conf_threshold,
+            "iou": iou_threshold,
+            "imgsz": imgsz,
+            "device": self.device,
+            "classes": classes,
+            "verbose": False,
+        }
+        if half and self.device.startswith("cuda"):
+            predict_kwargs["half"] = True
+
+        results = self.model.predict(**predict_kwargs)
 
         first_res = results[0]
 

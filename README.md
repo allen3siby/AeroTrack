@@ -99,13 +99,18 @@ pytest -v
 python scripts/run_image_detection.py --image data/samples/sample_aerial.jpg --save-csv
 ```
 
+### Step 6: Run Video Detection & Throughput Profiling
+```powershell
+python scripts/run_video_detection.py --video data/samples/sample_uav_video.mp4 --stride 1 --save-csv
+```
+
 ---
 
 ## 4. Development Roadmap
 
 - [x] **Milestone 1**: Inspect environment, establish modular skeleton, configs, device profiler, and test foundation.
 - [x] **Milestone 2**: Pretrained YOLO image inference with VisDrone class mapping and export records.
-- [ ] **Milestone 3**: Video stream ingestion, frame processing, and annotated video writer.
+- [x] **Milestone 3**: Video stream ingestion, frame processing, and annotated video writer.
 - [ ] **Milestone 4**: VisDrone sample validation, annotation converter, and aerial dataset statistics.
 - [ ] **Milestone 5**: Model accuracy evaluation (mAP) and rigorous latency benchmarking.
 - [ ] **Milestone 6**: Multi-object tracking with ByteTrack and BoT-SORT.
