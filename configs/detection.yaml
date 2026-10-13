@@ -1,0 +1,42 @@
+# AeroTrack Detection Configuration
+# Specifies model architecture, weights, runtime parameters, and output preferences.
+
+model:
+  name: "yolov8n"
+  type: "yolo"                      # Supported: "yolo", "rtdetr"
+  weights: "weights/yolov8n.pt"      # Pretrained weights or custom checkpoint
+  device: "auto"                     # "auto", "cuda", "cuda:0", "cpu"
+  half: false                        # Use FP16 half precision when running on CUDA
+
+inference:
+  conf_threshold: 0.25               # Minimum confidence threshold for positive detection
+  iou_threshold: 0.45                # NMS Intersection-over-Union threshold
+  imgsz: 640                         # Square input dimension (640, 960, etc.)
+  max_det: 300                       # Maximum number of detections per frame
+  classes: null                      # Filter specific class IDs (null = all classes)
+  augment: false                     # Test-time augmentation (TTA)
+
+# VisDrone 10 target categories
+dataset:
+  classes:
+    0: "pedestrian"
+    1: "people"
+    2: "bicycle"
+    3: "car"
+    4: "van"
+    5: "truck"
+    6: "tricycle"
+    7: "awning-tricycle"
+    8: "bus"
+    9: "motor"
+
+visualization:
+  line_thickness: 2
+  font_scale: 0.5
+  show_conf: true
+  show_labels: true
+  save_annotated: true
+
+output:
+  export_format: "json"              # "json", "csv", or "both"
+  output_dir: "outputs/detections"

@@ -1,0 +1,34 @@
+# AeroTrack Benchmarking Configuration
+# Defines model suites, input resolutions, precision formats, and timing protocols.
+
+models:
+  - name: "yolov8n"
+    weights: "weights/yolov8n.pt"
+    type: "yolo"
+  - name: "yolov8s"
+    weights: "weights/yolov8s.pt"
+    type: "yolo"
+
+resolutions:
+  - 640
+  # Higher resolutions enabled when memory permits:
+  # - 960
+
+precisions:
+  - "fp32"
+  # Enable "fp16" when running on GPU
+  - "fp16"
+
+protocol:
+  warmup_runs: 10                    # Number of warm-up iterations to stabilize clocks & cache
+  test_runs: 50                      # Measured inference runs
+  batch_size: 1
+  device: "auto"                     # Hardware target: "auto", "cuda", "cpu"
+  measure_e2e: true                  # Measure model-only vs complete video pipeline latency
+  measure_memory: true               # Profile peak GPU/RAM usage
+
+output:
+  export_json: true
+  export_csv: true
+  generate_charts: true
+  output_dir: "outputs/benchmarks"

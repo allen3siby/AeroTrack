@@ -1,0 +1,44 @@
+# AeroTrack High-Speed Imaging Robustness Configuration
+# Simulates aerial optical degradations: motion blur, downsampling, compression, lighting, frame skipping.
+
+seed: 42
+
+experiments:
+  # 1. Linear directional motion blur (simulates high-speed UAV translation and pitch/yaw jitter)
+  motion_blur:
+    enabled: true
+    kernel_sizes: [3, 7, 15, 25]     # Odd kernel sizes (pixels)
+    angles: [0, 45, 90]              # Motion vector direction in degrees
+
+  # 2. Downsampling & interpolation (simulates low-bandwidth telemetry or lower sensor resolutions)
+  downsampling:
+    enabled: true
+    scale_factors: [0.75, 0.50, 0.25]
+    interpolation: "area"
+
+  # 3. JPEG compression (simulates aggressive lossy video/image encoding on aerial datalink)
+  jpeg_compression:
+    enabled: true
+    quality_levels: [80, 50, 25, 10] # Quality percentage (10 = severe artifacts)
+
+  # 4. Brightness & contrast variations (simulates glare, direct sunlight, underexposure, cloud shadows)
+  illumination:
+    enabled: true
+    brightness_factors: [0.5, 0.8, 1.2, 1.5]
+    contrast_factors: [0.5, 0.8, 1.2, 1.5]
+
+  # 5. Frame rate reduction / skipping (simulates transmission dropouts or reduced sensor framerate)
+  frame_skip:
+    enabled: true
+    skip_intervals: [2, 3, 5]
+
+  # 6. Synthetic sensor noise (Gaussian noise at low-light / high ISO aerial capture)
+  sensor_noise:
+    enabled: true
+    sigmas: [10, 25, 45]             # Noise standard deviation
+
+output:
+  save_degraded_media: true
+  export_metrics_json: true
+  export_metrics_csv: true
+  output_dir: "outputs/robustness"

@@ -1,0 +1,28 @@
+# AeroTrack Python Dependencies
+# Core Scientific & Data Stack
+numpy>=1.24.0,<2.3.0
+pandas>=2.0.0
+scipy>=1.11.0
+pillow>=10.0.0
+pyyaml>=6.0.0
+psutil>=5.9.0
+python-dotenv>=1.0.0
+tqdm>=4.65.0
+
+# Computer Vision & Deep Learning
+# Note: For CUDA-accelerated PyTorch on Windows/NVIDIA, install torch/torchvision using:
+# pip install torch torchvision --index-url https://download.pytorch.org/whl/cu126
+torch>=2.1.0
+torchvision>=0.16.0
+ultralytics>=8.2.0
+opencv-python>=4.8.0
+lapx>=0.5.5
+
+# Visualization & Interactive Demo
+matplotlib>=3.7.0
+plotly>=5.15.0
+streamlit>=1.35.0
+
+# Testing & Quality Assurance
+pytest>=8.0.0
+pytest-cov>=4.1.0

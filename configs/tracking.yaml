@@ -1,0 +1,41 @@
+# AeroTrack Multi-Object Tracking Configuration
+# Specifies tracking algorithm, association thresholds, state management, and visualization.
+
+tracker:
+  type: "bytetrack"                  # "bytetrack" or "botsort"
+  
+  # ByteTrack association hyper-parameters
+  bytetrack:
+    track_high_thresh: 0.5           # First association step confidence threshold
+    track_low_thresh: 0.1            # Second association step confidence threshold (recover occluded/low-conf)
+    new_track_thresh: 0.6            # Confidence required to initialize a brand new trajectory
+    match_thresh: 0.8                # IoU matching threshold for assignment
+    track_buffer: 30                 # Number of frames to maintain lost track before deletion
+    frame_rate: 30                   # Nominal video frame rate
+
+  # BoT-SORT parameters (includes Camera Motion Compensation & appearance embeddings)
+  botsort:
+    track_high_thresh: 0.5
+    track_low_thresh: 0.1
+    new_track_thresh: 0.6
+    match_thresh: 0.8
+    track_buffer: 30
+    frame_rate: 30
+    cmc_method: "orb"                # Camera motion compensation: "orb", "sparseOptFlow", or "none"
+    proximity_thresh: 0.5
+    appearance_thresh: 0.25
+    with_reid: false                 # Enable deep appearance ReID feature extraction
+
+visualization:
+  draw_trajectories: true
+  trajectory_length: 30              # Number of historical centroids to render
+  draw_track_ids: true
+  draw_bboxes: true
+  line_thickness: 2
+  id_font_scale: 0.6
+
+output:
+  save_annotated_video: true
+  export_tracks_csv: true
+  export_tracks_json: true
+  output_dir: "outputs/tracking"
