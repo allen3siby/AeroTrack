@@ -51,10 +51,10 @@ flowchart TD
 
 ### C. Multi-Object Tracking Layer (`aerotrack.tracking`)
 - **`tracker.py`**: Base tracker interface (`BaseTracker`) enforcing state resets across video sequences.
-- **`bytetrack_tracker.py`**: ByteTrack implementation. Associates high-score detections first, then uses low-score detections to recover occluded objects without creating noisy tracks.
-- **`botsort_tracker.py`**: BoT-SORT implementation adding Camera Motion Compensation (CMC) to handle rapid drone yaw/pitch shifts.
+- **`bytetrack.py`**: ByteTrack implementation. Associates high-score detections first, then uses low-score detections to recover occluded objects without creating noisy tracks.
+- **`botsort.py`** *(Planned)*: BoT-SORT implementation adding Camera Motion Compensation (CMC) to handle rapid drone yaw/pitch shifts.
 
-### D. High-Speed Imaging Robustness (`aerotrack.robustness`)
+### D. High-Speed Imaging Robustness (`aerotrack.robustness` — *Planned*)
 - **`degradations.py`**: Deterministic optical transforms simulating flight dynamics:
   - Directional motion blur (PSF convolution).
   - Downsampling & re-interpolation (bandwidth degradation).

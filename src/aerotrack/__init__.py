@@ -5,7 +5,7 @@ multi-object tracking, robustness benchmarking, and resource-aware edge inferenc
 """
 
 __version__ = "0.1.0"
-__author__ = "AeroTrack Team"
+__author__ = "Allen Sebastian Siby"
 
 from aerotrack.config import load_config
 from aerotrack.utils.device import get_device_info, select_optimal_device
