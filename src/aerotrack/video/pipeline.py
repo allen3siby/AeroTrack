@@ -147,7 +147,7 @@ class VideoProcessingSummary:
         with open(path, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow([
-                "frame_index", "timestamp_sec", "class_id", "class_name",
+                "frame_index", "timestamp_sec", "track_id", "class_id", "class_name",
                 "confidence", "x1", "y1", "x2", "y2", "width", "height"
             ])
             for frame in self.frame_records:
@@ -157,6 +157,7 @@ class VideoProcessingSummary:
                     writer.writerow([
                         frame.frame_index,
                         f"{frame.timestamp_sec:.3f}",
+                        d.track_id if d.track_id is not None else "",
                         d.class_id,
                         d.class_name,
                         f"{d.confidence:.4f}",
@@ -173,13 +174,15 @@ class VideoProcessingSummary:
 class VideoPipeline:
     """Incremental video perception pipeline with profiling and resource safety."""
 
-    def __init__(self, detector: BaseDetector) -> None:
-        """Initialize pipeline with a pre-instantiated detector.
+    def __init__(self, detector: BaseDetector, tracker: Any | None = None) -> None:
+        """Initialize pipeline with a pre-instantiated detector and optional tracker.
 
         Args:
             detector: Concrete BaseDetector instance (e.g. YOLODetector).
+            tracker: Optional BaseTracker instance (e.g. ByteTracker).
         """
         self.detector = detector
+        self.tracker = tracker
 
     def process_video(
         self,
@@ -238,6 +241,9 @@ class VideoPipeline:
         skipped_count = 0
         total_detections = 0
 
+        if self.tracker is not None:
+            self.tracker.reset()
+
         pipeline_start = time.perf_counter()
 
         try:
@@ -282,6 +288,20 @@ class VideoPipeline:
                     det_ms = (time.perf_counter() - t_det0) * 1000.0
                     total_detector_sec += (det_ms / 1000.0)
                     frame_rec.detector_ms = det_ms
+
+                    # Optional Multi-Object Tracking
+                    if self.tracker is not None:
+                        t_track0 = time.perf_counter()
+                        tracking_res = self.tracker.update(
+                            detections=det_res.detections,
+                            frame_index=frame_idx,
+                            timestamp_sec=t_sec,
+                        )
+                        det_res.detections = tracking_res.to_detections()
+                        track_ms = (time.perf_counter() - t_track0) * 1000.0
+                        frame_rec.detector_ms += track_ms
+                        total_detector_sec += (track_ms / 1000.0)
+
                     frame_rec.detections = det_res.detections
                     total_detections += len(det_res.detections)
 

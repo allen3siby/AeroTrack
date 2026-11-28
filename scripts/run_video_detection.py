@@ -18,6 +18,7 @@ if str(src_path) not in sys.path:
     sys.path.insert(0, str(src_path))
 
 from aerotrack.detection.yolo_detector import YOLODetector
+from aerotrack.tracking.bytetrack import ByteTracker
 from aerotrack.utils.logging_utils import get_logger
 from aerotrack.video.pipeline import VideoPipeline
 
@@ -93,6 +94,11 @@ def parse_args() -> argparse.Namespace:
         help="Export all frame-by-frame detections to tabular CSV format.",
     )
     parser.add_argument(
+        "--track",
+        action="store_true",
+        help="Enable ByteTrack multi-object tracking to assign persistent IDs and trajectories.",
+    )
+    parser.add_argument(
         "--max-frames",
         type=int,
         default=None,
@@ -138,8 +144,12 @@ def main() -> None:
     init_duration_sec = time.perf_counter() - t_init0
     print(f"[+] Model initialized in {init_duration_sec:.2f} seconds onto {detector.device}")
 
+    tracker = ByteTracker(track_thresh=args.conf) if args.track else None
+    if tracker:
+        print("[+] ByteTrack multi-object tracking enabled")
+
     # 2. Run Video Pipeline
-    pipeline = VideoPipeline(detector)
+    pipeline = VideoPipeline(detector=detector, tracker=tracker)
     save_annotated = not args.no_video
 
     print(f"\n[*] Processing video stream: {video_path.name}")

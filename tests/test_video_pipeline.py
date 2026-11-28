@@ -256,3 +256,41 @@ def test_real_yolo_video_smoke_test(tmp_path: Path):
     assert summary.processed_frames_count == 5
     assert summary.processing_fps > 0.0
     assert (tmp_path / "smoke_out" / "real_smoke_annotated.mp4").is_file()
+
+
+def test_video_pipeline_with_bytetrack(tmp_path: Path):
+    """Verify VideoPipeline integration with ByteTracker for consistent track ID propagation."""
+    from aerotrack.tracking.bytetrack import ByteTracker
+
+    video_path = tmp_path / "track_test.mp4"
+    create_synthetic_test_video(video_path, num_frames=8, width=160, height=120, fps=20.0)
+
+    detector = MockDetector(detections_per_frame=1)
+    tracker = ByteTracker(track_thresh=0.5)
+    pipeline = VideoPipeline(detector=detector, tracker=tracker)
+
+    summary = pipeline.process_video(
+        video_path=video_path,
+        output_dir=tmp_path / "track_out",
+        conf_threshold=0.3,
+        frame_stride=1,
+        save_annotated_video=True,
+        save_json=True,
+        save_csv=True,
+    )
+
+    assert summary.total_frames_read == 8
+    assert summary.processed_frames_count == 8
+    assert summary.total_detections_count == 8
+
+    # All frames should have tracked the consistent object with track_id == 1
+    for frame_rec in summary.frame_records:
+        assert len(frame_rec.detections) == 1
+        assert frame_rec.detections[0].track_id == 1
+
+    json_path = tmp_path / "track_out" / "track_test_video_summary.json"
+    assert json_path.is_file()
+    with open(json_path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    assert data["frames"][0]["detections"][0]["track_id"] == 1
+

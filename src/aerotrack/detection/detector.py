@@ -28,6 +28,8 @@ class Detection:
     bbox_xyxy: list[float]          # [x1, y1, x2, y2] in pixel coordinates
     bbox_xywh: list[float]          # [x, y, w, h] in pixel coordinates
     bbox_normalized: list[float]    # [x_center, y_center, w, h] in [0, 1] relative coordinates
+    track_id: int | None = None
+    trajectory: list[tuple[float, float]] | None = None
 
     def __post_init__(self) -> None:
         """Validate bounding box geometry and confidence ranges."""
@@ -58,7 +60,7 @@ class Detection:
 
     def to_dict(self) -> dict[str, Any]:
         """Convert detection to primitive dictionary."""
-        return {
+        d: dict[str, Any] = {
             "class_id": self.class_id,
             "class_name": self.class_name,
             "confidence": round(float(self.confidence), 4),
@@ -66,6 +68,11 @@ class Detection:
             "bbox_xywh": [round(float(v), 2) for v in self.bbox_xywh],
             "bbox_normalized": [round(float(v), 4) for v in self.bbox_normalized],
         }
+        if self.track_id is not None:
+            d["track_id"] = self.track_id
+        if self.trajectory is not None:
+            d["trajectory"] = [[round(x, 2), round(y, 2)] for (x, y) in self.trajectory]
+        return d
 
 
 @dataclass
@@ -151,7 +158,7 @@ class DetectionResult:
         with open(path, "w", newline="", encoding="utf-8") as f:
             writer = csv.writer(f)
             writer.writerow([
-                "image_source", "class_id", "class_name", "confidence",
+                "image_source", "track_id", "class_id", "class_name", "confidence",
                 "x1", "y1", "x2", "y2", "width", "height"
             ])
             for d in self.detections:
@@ -159,6 +166,7 @@ class DetectionResult:
                 w, h = x2 - x1, y2 - y1
                 writer.writerow([
                     self.source_path or "unknown",
+                    d.track_id if d.track_id is not None else "",
                     d.class_id,
                     d.class_name,
                     f"{d.confidence:.4f}",
@@ -177,14 +185,18 @@ class DetectionResult:
         line_thickness: int = 2,
         show_conf: bool = True,
         show_labels: bool = True,
+        draw_trajectories: bool = True,
+        trajectory_length: int = 30,
     ) -> np.ndarray:
-        """Render labeled bounding boxes onto an RGB/BGR image array.
+        """Render labeled bounding boxes and motion trajectories onto an RGB/BGR image array.
 
         Args:
             image: NumPy image array (H, W, 3).
-            line_thickness: Thickness of bounding box borders.
+            line_thickness: Thickness of bounding box borders and trajectory lines.
             show_conf: Whether to display confidence scores.
             show_labels: Whether to display class label text.
+            draw_trajectories: Whether to draw historical centroid trajectories.
+            trajectory_length: Number of historical centroid points to draw.
 
         Returns:
             np.ndarray: Annotated copy of the image.
@@ -210,8 +222,21 @@ class DetectionResult:
             color = get_color(d.class_id)
             cv2.rectangle(annotated, (x1, y1), (x2, y2), color, line_thickness)
 
+            # Render motion trajectory trail if present
+            if draw_trajectories and d.trajectory and len(d.trajectory) > 1:
+                trail_pts = d.trajectory[-trajectory_length:]
+                for i in range(1, len(trail_pts)):
+                    pt_prev = (int(round(trail_pts[i - 1][0])), int(round(trail_pts[i - 1][1])))
+                    pt_curr = (int(round(trail_pts[i][0])), int(round(trail_pts[i][1])))
+                    cv2.line(annotated, pt_prev, pt_curr, color, max(1, line_thickness))
+                # Current centroid marker dot
+                head_pt = (int(round(trail_pts[-1][0])), int(round(trail_pts[-1][1])))
+                cv2.circle(annotated, head_pt, max(2, line_thickness + 1), color, -1)
+
             if show_labels:
                 label = d.class_name
+                if d.track_id is not None:
+                    label = f"#{d.track_id} {label}"
                 if show_conf:
                     label += f" {d.confidence:.2f}"
 
